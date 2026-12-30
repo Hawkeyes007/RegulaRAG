@@ -1,0 +1,33 @@
+# Temporary archive-compatible entry point for the verified v1.0.1 release.
+# After the source import, use the standard root Dockerfile instead.
+FROM python:3.12-slim AS release
+WORKDIR /repository
+COPY . /repository/
+RUN set -eu; \
+    if [ -f RegulaRAG_v1.0.1.zip ]; then \
+      echo '9c6f8c1e8910f9e4c8e044da774a2c082febe9f55aae45bb5545b859fd20f6b2  RegulaRAG_v1.0.1.zip' | sha256sum --check; \
+      python -m zipfile -e RegulaRAG_v1.0.1.zip /verified; \
+      mv /verified/RegulaRAG /source; \
+    else \
+      test -f pyproject.toml; \
+      cp -a /repository /source; \
+    fi; \
+    test -f /source/requirements-deploy.txt; \
+    test -f /source/scripts/start_public.sh
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY --from=release /source/pyproject.toml /source/README.md /source/requirements-deploy.txt ./
+COPY --from=release /source/regularag/ regularag/
+RUN python -m pip install --no-cache-dir -r requirements-deploy.txt && python -m pip install --no-cache-dir --no-deps . && python -m pip check
+COPY --from=release /source/data/eu_ai_act/ data/eu_ai_act/
+COPY --from=release /source/data/benchmark/ data/benchmark/
+COPY --from=release /source/reports/v0.6.1/colab/gpu_results/ reports/v0.6.1/colab/gpu_results/
+COPY --from=release /source/reports/v0.6.1/gpu_verified/ reports/v0.6.1/gpu_verified/
+COPY --from=release /source/reports/v1.0/corrective/ reports/v1.0/corrective/
+COPY --from=release /source/scripts/start_public.sh /app/scripts/start_public.sh
+RUN useradd --create-home appuser && chown -R appuser:appuser /app
+USER appuser
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.environ.get('PORT','8000')+'/api/health',timeout=4)"
+CMD ["sh","/app/scripts/start_public.sh"]
