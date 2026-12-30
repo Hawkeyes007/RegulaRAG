@@ -1,0 +1,47 @@
+name: Import verified RegulaRAG release (one-time)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract published release archive
+        run: |
+          echo '9c6f8c1e8910f9e4c8e044da774a2c082febe9f55aae45bb5545b859fd20f6b2  RegulaRAG_v1.0.1.zip' | sha256sum --check
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import os, stat
+          archive = Path("RegulaRAG_v1.0.1.zip")
+          with ZipFile(archive) as z:
+              items = [m for m in z.infolist() if not m.is_dir()]
+              assert len(items) == 644, len(items)
+              assert z.testzip() is None
+              for m in items:
+                  p = PurePosixPath(m.filename)
+                  assert not p.is_absolute() and p.parts[0] == "RegulaRAG" and ".." not in p.parts
+                  dest = Path(*p.parts[1:])
+                  if dest.parts[0] == ".github":
+                      # Publish the original CI workflow separately via GitHub UI.
+                      assert dest.as_posix() == ".github/workflows/ci.yml"
+                      continue
+                  assert dest.parts[0] != ".git"
+                  assert not dest.exists(), f"Refusing to overwrite {dest}"
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(z.read(m))
+                  if (m.external_attr >> 16) & stat.S_IXUSR:
+                      dest.chmod(0o755)
+                  assert dest.read_bytes() == z.read(m)
+              print("Verified 644 archived files; copied 643 non-workflow files.")
+          PY
+          git rm RegulaRAG_v1.0.1.zip
+          git add --all
+          git diff --cached --stat | tail -n 5
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import verified RegulaRAG v1.0.1 release source"
+          git push origin HEAD:main
