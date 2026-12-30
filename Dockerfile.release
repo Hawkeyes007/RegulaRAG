@@ -1,17 +1,11 @@
-# Temporary archive-compatible entry point for the verified v1.0.1 release.
-# After the source import, use the standard root Dockerfile instead.
+# Verified v1.1.0 archive-compatible deployment.
 FROM python:3.12-slim AS release
 WORKDIR /repository
-COPY . /repository/
+COPY RegulaRAG_v1.1.0.zip /repository/
 RUN set -eu; \
-    if [ -f RegulaRAG_v1.0.1.zip ]; then \
-      echo '9c6f8c1e8910f9e4c8e044da774a2c082febe9f55aae45bb5545b859fd20f6b2  RegulaRAG_v1.0.1.zip' | sha256sum --check; \
-      python -m zipfile -e RegulaRAG_v1.0.1.zip /verified; \
-      mv /verified/RegulaRAG /source; \
-    else \
-      test -f pyproject.toml; \
-      cp -a /repository /source; \
-    fi; \
+    echo 'b1712bc9555141925b9b127e949e77d28bb2eab6dfa08b268ecf9f37034c8865  RegulaRAG_v1.1.0.zip' | sha256sum --check; \
+    python -m zipfile -e RegulaRAG_v1.1.0.zip /verified; \
+    mv /verified/RegulaRAG /source; \
     test -f /source/requirements-deploy.txt; \
     test -f /source/scripts/start_public.sh
 
