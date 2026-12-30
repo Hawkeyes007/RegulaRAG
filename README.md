@@ -5,13 +5,19 @@ A version-aware retrieval and research workspace for the EU AI Act. RegulaRAG co
 
 > Research prototype, not legal advice. The corpus contains two pinned snapshots, not a live current-law service. Source verification means exact quote/offset/version integrity, not legal entailment, relevance or completeness.
 
-## Interface preview
+**[Live application](https://regularag.onrender.com)** · [API documentation](https://regularag.onrender.com/docs) · [Download full source archive](RegulaRAG_v1.1.0.zip) · [Release and live QA](RegulaRAG_v1.1_Live_QA.md)
 
-![RegulaRAG evaluation lab](docs/screenshots/evaluation.png)
+## Interface preview (actual hosted v1.1.0)
+
+![Research assistant](research-dashboard.jpg)
+
+![Legal explorer comparison](legal-diff.jpg)
+
+![Evaluation lab](evaluation-dashboard.jpg)
 
 ## Run locally
 
-Python 3.12 is the tested deployment runtime. From the extracted `RegulaRAG` folder:
+Download and extract `RegulaRAG_v1.1.0.zip` first. The archive is the complete, reproducible source tree (649 files). Python 3.12 is the tested deployment runtime. From the extracted `RegulaRAG` folder:
 
 ```bash
 python -m venv .venv
@@ -33,7 +39,7 @@ docker build -t regularag:1.1.0 .
 docker run --rm -p 127.0.0.1:8000:8000 regularag:1.1.0
 ```
 
-The Dockerfile is provided and uses a non-root runtime; Docker build/run has not been executed in this workspace.
+The Dockerfile uses a non-root runtime. Render successfully built the equivalent checksum-pinned archive deployment using `Dockerfile.release`.
 
 ## Application
 - **Research assistant:** choose a pinned snapshot, ask a question, inspect exact excerpts and their trusted source links, offsets, version and actual retrieval trace. The default is L0 (K0). L1 and L2 are experimental corrective policies.
@@ -87,7 +93,7 @@ All six GPU-run configurations and all three local release variants had zero inv
 
 ## Reproduce
 
-From the repository root with `.[api,advanced,test]` installed:
+From the extracted project root with `.[api,advanced,test]` installed:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -98,7 +104,7 @@ python -m regularag.final_experiments --out /tmp/regularag-final-new-run
 
 Use a new empty/nonexistent directory for final experiments. Historical report trees and pretrained model provenance retained for reproducibility. The raw Colab traces are included; audit verifies the cohort, pinned receipt hashes, exact passages, source claim integrity and recomputes comparison metrics. It is not a GPU rerun. The model weights themselves are not bundled.
 
-Source snapshots are EUR-Lex CELEX 32024R1689 (2024-07-12) and 02024R1689-20260727 (2026-07-27), with locked Formex/XHTML local assets and acquisition records in `data/eu_ai_act/source_lock.json`. These are pinned texts; no live update or applicability determination. See source URLs and notices in that lock and [NOTICE.md](NOTICE.md). The benchmark annotations were assistant-curated and source-span checked, with no independent human legal review. Repeated use of the test set makes these regression/development results, not an independent final accuracy test.
+Source snapshots are EUR-Lex CELEX 32024R1689 (2024-07-12) and 02024R1689-20260727 (2026-07-27), with locked Formex/XHTML local assets and acquisition records in `data/eu_ai_act/source_lock.json`. These are pinned texts; no live update or applicability determination. See source URLs and notices in that lock and `NOTICE.md` in the archive. The benchmark annotations were assistant-curated and source-span checked, with no independent human legal review. Repeated use of the test set makes these regression/development results, not an independent final accuracy test.
 
 ## Repository map
 
@@ -114,20 +120,20 @@ Source snapshots are EUR-Lex CELEX 32024R1689 (2024-07-12) and 02024R1689-202607
 
 ## Release validation and hosting
 
-The v1.0.1 release was exercised by 207 passing automated tests, a real Chromium desktop/mobile smoke test, 240 live HTTP pipeline queries across L0–L2, 442 provision reads and 315 version-comparison responses. See [the release QA report](reports/v1.0.1/RELEASE_QA.md). GitHub Actions is configured to repeat verification and run the Docker image under a 512 MiB/0.5 CPU constraint. Docker and public-host testing remain pending until CI and hosting execute.
+v1.1.0 passed 207 Python tests, 240 local benchmark HTTP requests, 180 exact frozen comparison-test responses, 453 citation-offset checks, 442 provision reads and 315 comparisons. Render successfully built and deployed commit [62e9b19](https://github.com/Hawkeyes007/RegulaRAG/commit/62e9b198331b2bd22e4cb082176644f0e74de8ed) on 30 December 2026. Real-browser production checks covered all three modules, all six version/policy combinations, citation and graph navigation, all chart metrics/splits, case filters and a safe refusal. See [the final live QA report](RegulaRAG_v1.1_Live_QA.md).
 
-For a free public demo, push the repository to GitHub and connect it to Render via New → Blueprint using the supplied `render.yaml`. See [the deployment runbook](docs/DEPLOYMENT.md). No GPU, paid API, model weights, or separate frontend service required.
+The service runs on Render Free (CPU) with possible cold starts. GPU model experiments are historical, independently checked from uploaded traces, not live inference. No paid API or separate frontend service is needed. The expanded automated mobile/desktop browser regression is supplied in the archive; the unavailable local Chromium installation prevented rerunning the full script.
 
 ## Deployment boundary
 
-The supplied Docker and Render configuration target a bounded, low-traffic public portfolio demonstration (not production legal advice). The hosting layer must provide HTTPS; the app enforces its configured origin, request body and global query rate limits. Authentication is intentionally absent for the public demo. For other use cases, add authentication, independent security assessment, and appropriate log policy. The app has an allowlisted snapshot/variant schema, bounded query length and execution, origin checks, source quote verification, simple injection-pattern refusal, CSP and serialized retrieval; these are not comprehensive adversarial guarantees. No public live deployment, production certification, independent legal evaluation or security audit is claimed. See `docs/DEPLOYMENT.md`.
+The supplied Docker and Render configuration target a bounded, low-traffic public portfolio demonstration (not production legal advice). The hosting layer must provide HTTPS; the app enforces its configured origin, request body and global query rate limits. Authentication is intentionally absent for the public demo. For other use cases, add authentication, independent security assessment, and appropriate log policy. The app has an allowlisted snapshot/variant schema, bounded query length and execution, origin checks, source quote verification, simple injection-pattern refusal, CSP and serialized retrieval; these are not comprehensive adversarial guarantees. The public portfolio demonstration is live; no production certification, independent legal evaluation or security audit is claimed. See `docs/DEPLOYMENT.md`.
 
 ## v1.1.0 frontend refresh
 
 The original v1.0.1 CPU retrieval, source corpus, evidence verification, and historical benchmark fixtures are unchanged. The frontend adds a responsive lime/graphite visual system, local optimized artwork, improved citation cards and execution trace, provision type/change-status search, bounded line-level textual diff highlighting, reference navigation, selectable evaluation chart metrics, and filterable comparison-test case records. Source text and outcomes continue to come only from the actual backend APIs.
 
-Live demo: https://regularag.onrender.com · See reports/v1.1.0/RELEASE_QA.md for the release's measured validation and limitations.
+Live demo: https://regularag.onrender.com · See [live validation](RegulaRAG_v1.1_Live_QA.md) and `reports/v1.1.0/QA.md` inside the source archive.
 
-### Repository packaging
+## Repository packaging
 
-The full v1.1.0 source, benchmark data, documentation, verified experiment artifacts and QA report are in `RegulaRAG_v1.1.0.zip` at the repository root. Extract it before running the local development commands. Render verifies this archive's SHA-256 before building the application with `Dockerfile.release`.
+The full v1.1.0 source is packaged in `RegulaRAG_v1.1.0.zip`. Render verifies SHA-256 `b1712bc9555141925b9b127e949e77d28bb2eab6dfa08b268ecf9f37034c8865` before building. The previous v1.0.1 archive remains available for rollback.
